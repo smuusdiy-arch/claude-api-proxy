@@ -5,8 +5,19 @@ const fetch = require('node-fetch');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// CORS 설정 - 모든 도메인 허용
-app.use(cors());
+// CORS 설정 - origin null 포함 모든 도메인 허용
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  // origin이 null이거나 아무 값이든 허용
+  res.setHeader('Access-Control-Allow-Origin', origin || '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  // OPTIONS 프리플라이트 요청은 여기서 바로 응답
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+  next();
+});
 app.use(express.json({ limit: '50mb' }));
 
 // 헬스체크 엔드포인트
